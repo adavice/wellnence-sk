@@ -1302,3 +1302,22 @@ footer a {
 		text-align: left;
 	}
 }
+
+/*news cancel*/
+.iti--separate-dial-code .iti__selected-dial-code {
+	color: #1c1c1c !important;
+  }
+  
+  .iti {
+	width: 100%;
+  }
+  
+  .iti-mobile .iti__country {
+	color: #000;
+  }
+  
+  @media screen and (max-width: 570px) {
+	  .iti.iti--allow-dropdown.iti--separate-dial-code {
+		  margin-bottom: 15px !important;
+	  }
+  }

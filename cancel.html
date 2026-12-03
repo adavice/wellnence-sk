@@ -19,6 +19,9 @@
     />
     <link rel="stylesheet" href="./css/reset.css" />
     <link rel="stylesheet" href="./css/common.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.8/css/intlTelInput.css" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.8/js/intlTelInput.min.js"></script>   
+ 
   </head>
   <script type="text/javascript">
     function clickLogin(myOpen) {
@@ -218,8 +221,8 @@
           <p>
             Ak máte ďalšie otázky, kontaktujte nás na adrese
             <b>
-              <a href="mailto:support@wellnence.com"
-                >support@wellnence.com</a
+              <a href="mailto:wellnence.sk@silverlines.info"
+                >wellnence.sk@silverlines.info</a
               ></b
             >
             <br />
@@ -240,13 +243,42 @@
                 Zadajte e-mailovú adresu a heslo, ktoré ste použili pri registrácii.
               </p>
               <form id="home-option1-form" role="form" method="post">
-                <input type="hidden" name="page" value="cancel" /><input
+                <input type="hidden" name="page" value="cancel" />
+                <input
                   type="hidden"
                   name="method"
                   value="1"
                 />
+                <input
+                  type="hidden"
+                  name="home-option1-phone-full"
+                  id="home-option1-phone-full"
+                />
+
                 <div class="row">
                   <div class="row">
+                    <div class="form-group col-sm-4">
+                      <div style="width: 100%">
+                        <input
+                          type="tel"
+                          class="contact__input form-control required input form-input"
+                          name="home-option1-phone-input"
+                          id="home-option1-phone-input"
+                          placeholder="Mobilné číslo"
+                          required
+                        />
+                        <div
+                          id="phone-error"
+                          style="
+                            color: red;
+                            display: none;
+                            margin-top: 5px;
+                            font-size: 14px;
+                          "
+                        ></div>
+                      </div>
+                    </div>
+
                     <div class="form-group col-sm-4">
                       <div>
                         <input
@@ -259,18 +291,7 @@
                         />
                       </div>
                     </div>
-                    <div class="form-group col-sm-4">
-                      <div>
-                        <input
-                          type="password"
-                          class="form-control required input form-input"
-                          name="home-option1-password-input"
-                          id="home-option1-password-input"
-                          placeholder="Heslo"
-                          required=""
-                        />
-                      </div>
-                    </div>
+
                     <div class="form-group col-sm-4">
                       <div class="form-group-submit-btn">
                         <button
@@ -473,5 +494,58 @@
     </div>
     <script src="./js/jquery-1.11.0.min.js"></script>
     <script type="text/javascript" src="js/index.js"></script>
+    <script>
+      const phoneInputField = document.querySelector("#home-option1-phone-input");
+      const fullPhoneHiddenField = document.querySelector("#home-option1-phone-full");
+      const errorMsg = document.querySelector("#phone-error");
+      const form = document.querySelector("#home-option1-form");
+      const submitButton = form.querySelector('[type="submit"]') || document.querySelector("#home-option1-submit");
+    
+      const iti = window.intlTelInput(phoneInputField, {
+        initialCountry: "us", 
+        nationalMode: true,
+        separateDialCode: true,
+        utilsScript: "https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.8/js/utils.js" 
+      });
+    
+      const errorMap = ["Invalid number", "Invalid country code", "Too short", "Phone number is too long", "Invalid number"];
+    
+      function resetError() {
+        errorMsg.style.display = "none";
+        errorMsg.innerHTML = "";
+        phoneInputField.classList.remove("is-invalid");
+      }
+    
+      form.addEventListener("submit", function(event) {
+        event.preventDefault(); 
+        resetError();
+    
+        submitButton.disabled = true;
+        phoneInputField.disabled = false;
+    
+        if (phoneInputField.value.trim()) {
+          if (iti.isValidNumber()) {
+            fullPhoneHiddenField.value = iti.getNumber();
+    
+            form.submit();
+          } else {
+            submitButton.disabled = false;
+            phoneInputField.disabled = false;
+    
+            const errorCode = iti.getValidationError();
+            const msg = errorMap[errorCode] || "Invalid number";
+            errorMsg.innerHTML = msg;
+            errorMsg.style.display = "block";
+            phoneInputField.classList.add("is-invalid");
+          }
+        } else {
+            submitButton.disabled = false;
+            phoneInputField.disabled = false;
+        }
+      });
+    
+      phoneInputField.addEventListener('change', resetError);
+      phoneInputField.addEventListener('keyup', resetError);
+    </script> 
   </body>
 </html>
